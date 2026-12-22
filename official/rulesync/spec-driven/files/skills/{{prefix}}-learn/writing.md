@@ -23,7 +23,7 @@ Choose the first level that enforces the lesson (checks and hooks guarantee comp
 - State concrete actions with object and scope ("Read versions from the lockfile"), not vague cautions.
 - Prefer affirmative criteria with a concise *why* ("what to do" and why it matters) over stacked or
   conflicting negative constraint lists; place a bright line directly beside its replacement.
-- Name exact commands instead of steering phrases ("run `check-changed`", not "be thorough").
+- Name exact commands instead of steering phrases ("run `gate-changed`", not "be thorough").
 - Include a concise inline rationale when "why" is non-obvious so rules, code comments, configs, CI
   workflows, and docs stay self-contained; never cite
   {%- if ownctx.modules contains "decisions" %} `{{decisionsFolder}}/NNNN-*.md` filenames,{% endif %}

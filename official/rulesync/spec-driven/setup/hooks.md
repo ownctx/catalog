@@ -6,7 +6,7 @@ and applies safe mechanical linter fixes immediately after an agent edit, so rou
 turns or context.
 
 The after-edit hook is a convenience, not the gate: a company policy can turn project hooks off (see
-[Harnesses](#harnesses)), while the core rule (done is the gate's output){% if ownctx.modules contains "ci" %},{% else %} and{% endif %} `/{{prefix}}-check`{% if ownctx.modules contains "ci" %} and CI{% endif %} still hold.
+[Harnesses](#harnesses)), while the core rule (done is the gate's output){% if ownctx.modules contains "ci" %},{% else %} and{% endif %} `/{{prefix}}-gate`{% if ownctx.modules contains "ci" %} and CI{% endif %} still hold.
 
 ## When to enable
 
@@ -39,7 +39,7 @@ The after-edit hook is a convenience, not the gate: a company policy can turn pr
    {%- if ownctx.mode == "rulesync" %} Run the project's `context` target to regenerate tool files.{%- endif %}
    Tell the developer any trust step the tool requires before hooks run (from [Harnesses](#harnesses)).
 4. **Document** the hook path and script briefly in {% render "partials/project-rule.liquid", ownctx: ownctx %}
-   under `## Check`.
+   under `## Gate`.
 
 ## Harnesses
 
@@ -110,6 +110,6 @@ project's after-edit script when you no longer want it.
 
 - Verify on each target tool by editing a file with a minor formatting fault and checking it comes back
   formatted with nothing added to the session.
-- Run `check-changed` and confirm every step passes cleanly.
+- Run `gate-changed` and confirm every step passes cleanly.
 - Delete `.ownctx/setup/spec-driven/hooks.md` once hook setup (or an explicit decision to skip hooks) is complete and
   verified.

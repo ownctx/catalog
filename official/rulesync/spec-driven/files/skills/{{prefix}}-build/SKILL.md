@@ -1,7 +1,7 @@
 ---
 name: "{{prefix}}-build"
 description: >-
-  Builds a confirmed plan from its change folder task by task using deterministic checks (`check-changed`
+  Builds a confirmed plan from its change folder task by task using deterministic checks (`gate-changed`
   plus task tests), runs one fresh whole-change review (`base..HEAD`) before shipping, and continues to
   `/{{prefix}}-ship` in the same session. Use after `/{{prefix}}-plan`'s yes or to resume a change:
   "build the plan", "continue the change", "resume", "next task".
@@ -50,7 +50,7 @@ cd <worktree path>
 {%- endif %}
 
 Verify the current branch matches the plan's; otherwise stop and ask. A dirty tree indicates an interrupted
-task: ask one closed question — continue from the working tree checked with `check-changed` (recommended when
+task: ask one closed question — continue from the working tree checked with `gate-changed` (recommended when
 inside owned files), or discard and restart the task. A `planned` status hands back to `/{{prefix}}-plan`.
 
 If the header's `Approvals:` is missing or incomplete, ask the single 3-preset closed question per
@@ -84,7 +84,7 @@ two-attempt cap), keeping § Resume current at each task.
    (strict fail-first reproduction on the `bug` lane), running only the task's targeted tests.
 3. **Check scope and run the deterministic gate.** Check `git status --porcelain`: accept edits outside owned
    files when a scenario or task directly requires them without widening scope or weakening checks (log them
-   in the decision log); send unrelated edits back. Run `/{{prefix}}-check` (`check-changed`) once for this
+   in the decision log); send unrelated edits back. Run `/{{prefix}}-gate` (`gate-changed`) once for this
    state of the code. Send any gate failure (line and log excerpt) back to the implementer to fix; stop after
    two failed attempts on the same failure.
 4. **Record and commit.** Mark the task `done` in `plan.md`, update § Resume, log any lead decision in the
@@ -92,7 +92,7 @@ two-attempt cap), keeping § Resume current at each task.
    [{{prefix}}-ship § Commit](../{{prefix}}-ship/SKILL.md#commit).
 
 Run tasks sequentially by default. Run 2–3 implementers in parallel only when their owned files are disjoint
-and none reads what another writes; keep shared files in the lead and run `check-changed` once after they
+and none reads what another writes; keep shared files in the lead and run `gate-changed` once after they
 finish.
 
 ## 3. Final whole-change review (`base..HEAD`)
@@ -105,8 +105,8 @@ Before spawning `{{prefix}}-reviewer`:
 left with zero requirements), and{%- endif %} strictly when public behavior or interfaces changed, run any
 documented doc-generation command and verify affected public docs (e.g. `README.md`, `docs/`, API docs) match
 — do not touch {% render "partials/project-rule.liquid", ownctx: ownctx %} or always-on project rules on
-routine features. Only if that sync edited files, run `check-changed` and commit those updates so the review
-covers the canonical diff (skip `check-changed` when nothing changed).
+routine features. Only if that sync edited files, run `gate-changed` and commit those updates so the review
+covers the canonical diff (skip `gate-changed` when nothing changed).
 
 1. Note `git status --porcelain` and spawn one fresh `{{prefix}}-reviewer` (`stronger · high`) with
    [briefs.md](briefs.md#reviewer) covering `git diff <base sha>...HEAD`.
@@ -114,7 +114,7 @@ covers the canonical diff (skip `check-changed` when nothing changed).
 3. Verify each reported finding against the code or a check. Fix all confirmed actionable findings in-branch
    (via `{{prefix}}-implementer` or directly for small fixes); when confirmed fixes alter observable behavior,
    re-sync affected {% if ownctx.modules contains "specs" %}`{{specsFolder}}/` or {% endif %}public docs first.
-   Run `check-changed` once after fixes until green, and commit the review fixes. Drop non-actionable nits
+   Run `gate-changed` once after fixes until green, and commit the review fixes. Drop non-actionable nits
    instead of parking them.
 
 ## 4. Sources and stops
@@ -143,7 +143,7 @@ Settle routine implementation choices from the sources or existing patterns and 
 
 ## 5. Done
 
-When all tasks are `done` (or `dropped`) and the final whole-change review and `check-changed` are green, set
+When all tasks are `done` (or `dropped`) and the final whole-change review and `gate-changed` are green, set
 `plan.md`'s status to `built` and continue directly to `/{{prefix}}-ship` in the same session. Wait to print
 the single unified end-of-session report ([report.md](../{{prefix}}-ship/report.md#build-and-ship)) until `/{{prefix}}-ship`
 completes; if `/{{prefix}}-ship` is not run in this session, print that report here with status `built`.

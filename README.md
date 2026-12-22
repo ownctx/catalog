@@ -45,16 +45,16 @@ any scripts, hooks, or tool configs before writing.
 ## Local and pre-launch testing
 
 All canonical URLs and entry sources in this repository point to `https://github.com/ownctx/catalog`
-(`gh:ownctx/catalog`). While testing against a local clone or a temporary remote mirror (such as
-`https://github.com/alexandrehaas/ownctx-catalog` prior to moving to the `ownctx` organization), rewrite the
-canonical URL with Git's `insteadOf` config without modifying tracked files:
+(`gh:ownctx/catalog`). While testing against a local clone or a temporary remote mirror (such as a fork
+or staging repository), rewrite the canonical URL with Git's `insteadOf` config without modifying
+tracked files:
 
 ```sh
 # Point gh:ownctx/catalog at a local clone
-git config --global url."file:///path/to/ownctx-catalog".insteadOf "https://github.com/ownctx/catalog.git"
+git config --global url."file:///path/to/catalog".insteadOf "https://github.com/ownctx/catalog.git"
 
 # Or point at a temporary GitHub remote mirror
-git config --global url."https://github.com/alexandrehaas/ownctx-catalog.git".insteadOf "https://github.com/ownctx/catalog.git"
+git config --global url."https://github.com/<owner>/catalog.git".insteadOf "https://github.com/ownctx/catalog.git"
 ```
 
 Then refresh the catalog cache:
@@ -66,7 +66,7 @@ npx ownctx templates --refresh
 Remove the rewrite once finished:
 
 ```sh
-git config --global --unset url."file:///path/to/ownctx-catalog".insteadOf
+git config --global --unset url."file:///path/to/catalog".insteadOf
 ```
 
 ## Repository layout
@@ -77,11 +77,13 @@ official/<format>/<id>/                # Official template source files (manifes
 templates/<namespace>/<format>/<id>.json # Pure JSON metadata index (~9-line source pointers; no template files)
 .github/CODEOWNERS                     # Protects official/, templates/ownctx/, catalog.json, .github/
 .github/workflows/entries.yml          # Validates official templates, catalog entries, and PR namespaces
+MAINTAINERS.md                         # Project maintainers and contact details
 ```
 
 ## Submit a community template
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the submission workflow and template authoring principles.
+Active maintainers are listed in [MAINTAINERS.md](MAINTAINERS.md).
 
 ## License
 

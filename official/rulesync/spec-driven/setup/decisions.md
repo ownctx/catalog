@@ -11,5 +11,5 @@ Run `/{{prefix}}-plan .ownctx/setup/spec-driven/decisions.md` as framing input (
   capture an initial set of existing architectural decisions now.
 - Note `{{decisionsFolder}}/` briefly in {% render "partials/project-rule.liquid", ownctx: ownctx %} if the
   layout is not already obvious.
-- Run `check-changed` if files were written, then delete `.ownctx/setup/spec-driven/decisions.md` once setup is complete
+- Run `gate-changed` if files were written, then delete `.ownctx/setup/spec-driven/decisions.md` once setup is complete
   and verified.

@@ -7,16 +7,16 @@ description: "{{prefix}} core: lanes, working principles, delegation, and skill 
 # {{prefix}} — working rules
 
 The project rule ({% render "partials/project-rule.liquid",
-ownctx: ownctx %}) adds the stack, commands, gate (`check-changed` and `check`), and known failures, and
+ownctx: ownctx %}) adds the stack, commands, gate (`gate-changed`, optional `gate-ship`, and `gate`), and known failures, and
 wins where the two differ. When `.ownctx/setup/<id>/setup.md` or `.ownctx/setup/<id>/<module>.md` is present, run `/{{prefix}}-plan` on it first.
 
 ## Lanes
 
 Frame each request (goal, constraints, done-when), then take a lane:
 
-- **trivial** (no behavior change): `chore/<slug>` branch, edit (sweep refs on renames), `/{{prefix}}-check`, `/{{prefix}}-ship`.
+- **trivial** (no behavior change): `chore/<slug>` branch, edit (sweep refs on renames), `/{{prefix}}-gate`, `/{{prefix}}-ship`.
 - **bug**: write a failing test reproducing it, fix it, update affected public docs{% if ownctx.modules contains "specs" %} and `{{specsFolder}}/`{% endif %} on behavior
-  changes, run `/{{prefix}}-check`, light review if non-trivial, then `/{{prefix}}-ship`.
+  changes, run `/{{prefix}}-gate`, light review if non-trivial, then `/{{prefix}}-ship`.
 - **change** (new behavior or multi-task work): `/{{prefix}}-plan`, `/{{prefix}}-build` after the developer's
   yes (including a fresh whole-change review before ship), then `/{{prefix}}-ship` in
   `{{changesFolder}}/<date>-<slug>/`.
@@ -26,8 +26,8 @@ change's branch instead of combining multiple changes into one PR.
 
 ## Working
 
-- Done is the gate's output: run `/{{prefix}}-check` and report its summary line and each `FAIL` excerpt.
-- Lead runs `check-changed` once per code state; implementers run their task's tests and no full gate.
+- Done is the gate's output: run `/{{prefix}}-gate` and report its summary line and each `FAIL` excerpt.
+- Lead runs `gate-changed` once per code state; implementers run their task's tests and no full gate.
 - Deliver complete, minimal in-scope changes: finish genuine loose ends in-branch and skip speculative
   hardening or unasked guards.
 - Verify premises at their source (read the code, run the command, or check installed library docs) before
@@ -48,7 +48,7 @@ change's branch instead of combining multiple changes into one PR.
 - `/{{prefix}}-plan`: frame, grill, spec, and plan a change (or run `.ownctx/setup/<id>/setup.md` / `.ownctx/setup/<id>/<module>.md`).
 - `/{{prefix}}-grill`: resolve facts and ask open decisions before writing a spec.
 - `/{{prefix}}-build`: execute or resume a confirmed plan through its final whole-change review.
-- `/{{prefix}}-check`: run `check-changed` or `check` and diagnose failures.
+- `/{{prefix}}-gate`: run `gate-changed`, optional `gate-ship`, or `gate` and diagnose failures.
 - `/{{prefix}}-ship`: commit, write the PR digest, push, open the pull/merge request, and archive.
 - `/{{prefix}}-learn`: on demand, turn a proven lesson into a check, hook, scoped rule, or skill update, or
   curate context.

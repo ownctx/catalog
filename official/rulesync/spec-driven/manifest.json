@@ -46,9 +46,9 @@
     },
     "runFolder": {
       "type": "folder",
-      "question": "Run folder — where the checks' logs and the handoffs go, ignored by its own .gitignore",
+      "question": "Run folder — where the gate's logs and the handoffs go, ignored by its own .gitignore",
       "default": ".tmp",
-      "description": "The folder of the runs' output: the checks' logs and the handoffs."
+      "description": "The folder of the runs' output: the gate's logs and the handoffs."
     },
     "contextBudget": {
       "type": "string",

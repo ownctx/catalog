@@ -27,7 +27,7 @@ On the change's branch (or `chore/archive-<slug>`):
   list touched capabilities in `digest.md`'s `topics:`.{% if ownctx.modules contains "decisions" %} {% endif %}{%
   endif %}{% if ownctx.modules contains "decisions" %}promote any durable decision passing
   `/{{prefix}}-decisions`'s three tests into `{{decisionsFolder}}/` if not already recorded.{% endif %} Run
-  `/{{prefix}}-check` (`check-changed`) only if this fallback sync edited files outside `{{changesFolder}}/`
+  `/{{prefix}}-gate` (`gate-changed`) only if this fallback sync edited files outside `{{changesFolder}}/`
   (never for `digest.md` updates or `{{changesFolder}}/archive/` moves).
 {%- endif %}
 - **Move**: `mkdir -p {{changesFolder}}/archive` (PowerShell:

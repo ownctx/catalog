@@ -108,7 +108,7 @@ At the end of `/{{prefix}}-build` once all tasks are `done` and **before** spawn
      empty stub.
 3. Stop and ask the developer when the living spec disagrees with the delta: a MODIFIED or REMOVED name
    is missing, or an ADDED name already exists. Show both texts and ask which holds.
-4. Show the diff of `{{specsFolder}}/`, run `check-changed` if needed, and commit it on the change's branch
+4. Show the diff of `{{specsFolder}}/`, run `gate-changed` if needed, and commit it on the change's branch
    before spawning `{{prefix}}-reviewer`. At `/{{prefix}}-ship`, add the capabilities touched to `digest.md`'s
    `topics:`, so a `grep` on the archive finds them.
 

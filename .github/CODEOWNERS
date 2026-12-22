@@ -1,5 +1,6 @@
 # Official templates, reserved namespace, catalog metadata, and CI require maintainer approval.
-/official/ @alexandrehaas
-/templates/ownctx/ @alexandrehaas
-/catalog.json @alexandrehaas
-/.github/ @alexandrehaas
+# Active maintainers are listed in MAINTAINERS.md.
+/official/ @ownctx/maintainers
+/templates/ownctx/ @ownctx/maintainers
+/catalog.json @ownctx/maintainers
+/.github/ @ownctx/maintainers

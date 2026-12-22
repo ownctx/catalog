@@ -86,8 +86,8 @@ Follow the 3-tier read policy (never run broad repo-wide discovery):
 
 ## 3. Targeted check & Budget-Checkpoint
 
-- Iterate with the task's targeted tests only; run no full gate (`check-changed`, `check-ship`, or `check`)
-  and no manual lint/format pass — the lead runs `check-changed` after you report.
+- Iterate with the task's targeted tests only; run no full gate (`gate-changed`, `gate-ship`, or `gate`)
+  and no manual lint/format pass — the lead runs `gate-changed` after you report.
 - Stop after two failed attempts on the same failure and emit the `Budget-Checkpoint / Clean-Handoff` block.
 - At 1 tool call before your budget cap (or immediately on a Tier-2 stop), stop editing and emit the
   `Budget-Checkpoint / Clean-Handoff` block so the lead can resolve or resume without lost state.

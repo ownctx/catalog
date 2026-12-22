@@ -13,7 +13,7 @@ context without editing any file. Report only actionable findings grounded in co
 ## Read-only boundary
 
 Edit, create, move, or delete nothing. Restrict shell usage to read-only inspection (`git diff`, `git log`,
-`git grep`). When the lead reports a green gate, run no full gate (`check-changed`, `check-ship`, or `check`),
+`git grep`). When the lead reports a green gate, run no full gate (`gate-changed`, `gate-ship`, or `gate`),
 no linters, and no green test suites. During whole-change review, run one targeted reproduction command **only**
 when static reading cannot settle a suspected defect, reward-hacking bypass, or non-falsifiable test. Run zero
 test or check commands during brief-driven audits.

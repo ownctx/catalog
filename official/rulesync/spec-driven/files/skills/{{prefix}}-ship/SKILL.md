@@ -1,8 +1,8 @@
 ---
 name: "{{prefix}}-ship"
 description: >-
-  Versions a change: commits with a Conventional Commits message, runs the branch gate (`check-ship`, cached
-  `check`, or `check-changed`) when needed, writes a concise PR `digest.md`, pushes, opens the pull or merge
+  Versions a change: commits with a Conventional Commits message, runs the branch gate (`gate-ship`, cached
+  `gate`, or `gate-changed`) when needed, writes a concise PR `digest.md`, pushes, opens the pull or merge
   request (draft for changes until archived, on plan approval or developer yes), and archives the change folder
   into `{{changesFolder}}/archive/` (pushing and marking any draft PR/MR ready) on approval. Use when a task is
   ready to commit, a change is built, or a reviewed change is ready to archive: "commit", "ship it", "push",
@@ -56,18 +56,18 @@ remote before pushing or opening a PR/MR.
 
 1. **Check the branch.** Skip this step when continuing directly from a green `/{{prefix}}-build` with no
    edits outside `{{changesFolder}}/` and either under `Approvals: commit` (no push) or with no deferred steps
-   and no [local `check` trigger](../{{prefix}}-check/SKILL.md#when-to-run-check-locally) left to run.
-   Otherwise, before pushing (or on `trivial`, `bug`, or standalone `/{{prefix}}-ship`), run `/{{prefix}}-check`
-   once: `check-ship` if § Check of the project rule defines one, else cached `check` when `check-changed`
-   defers steps or a [trigger](../{{prefix}}-check/SKILL.md#when-to-run-check-locally) holds, else
-   `check-changed` (CI still runs every step). Stop on any new failure.
+   and no [local `gate` trigger](../{{prefix}}-gate/SKILL.md#when-to-run-gate-locally) left to run.
+   Otherwise, before pushing (or on `trivial`, `bug`, or standalone `/{{prefix}}-ship`), run `/{{prefix}}-gate`
+   once: `gate-ship` if § Gate of the project rule defines one, else cached `gate` when `gate-changed`
+   defers steps or a [trigger](../{{prefix}}-gate/SKILL.md#when-to-run-gate-locally) holds, else
+   `gate-changed` (CI still runs every step). Stop on any new failure.
 2. **Optional learning offer (silent by default).** Skip silently with zero questions and zero subagents when
    no concrete learning evidence occurred in this change. Only when concrete evidence occurred — (1) a new or
    version-bumped library lacking an up-to-date library rule, (2) a repeated failure or correction in this
    session that a check option{%- if ownctx.modules contains "hooks" %}, project-owned `PostToolUse` hook,{%- endif %} or scoped rule
    (`globs:`) would prevent, or (3) a red `context-budget` — list each candidate in one line (target +
    evidence) and ask one closed question: apply via `/{{prefix}}-learn` in this branch (one commit +
-   `check-changed`), or ship as-is.
+   `gate-changed`), or ship as-is.
 3. **Digest.** Before writing `digest.md` in the change folder (when missing), load [digest.md](digest.md)
    and [archive.md § Search](archive.md#search) (set `status: open`, reuse existing archive terms for
    `topics:`{% if ownctx.modules contains "specs" %}, and add touched `{{specsFolder}}/` capability names to `topics:`{% endif %}) — or reuse existing
@@ -95,7 +95,7 @@ remote before pushing or opening a PR/MR.
      stop, update `plan.md` to `Status: shipped` (§ Resume step `archive`) and commit `plan.md` if changed.
 {%- if ownctx.modules contains "ci" %}
    - After pushing, check the request's CI status (for example `gh pr checks` or `glab ci status`) and read
-     any CI failure from the job's `check-logs` artifact before guessing.
+     any CI failure from the job's `gate-logs` artifact before guessing.
 {%- endif %}
 6. **End-of-session report.** Load [report.md](report.md#build-and-ship) and print **one** unified report in chat
    (status `shipped (draft) → <PR URL>` for `change`-lane draft PRs/MRs,

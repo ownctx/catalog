@@ -11,5 +11,5 @@ into `.ownctx/setup/spec-driven/setup.md`):
   dedicated session if the repository has multiple capabilities).
 - Note `{{specsFolder}}/` briefly in {% render "partials/project-rule.liquid", ownctx: ownctx %} if the layout
   is not already obvious.
-- Run `check-changed` if files were written, then delete `.ownctx/setup/spec-driven/specs.md` once setup is complete and
+- Run `gate-changed` if files were written, then delete `.ownctx/setup/spec-driven/specs.md` once setup is complete and
   verified.

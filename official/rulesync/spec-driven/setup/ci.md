@@ -1,15 +1,16 @@
 # Setup CI (`{{prefix}}`)
 
-Run `/{{prefix}}-plan .ownctx/setup/spec-driven/ci.md` as framing input so CI calls the project's `check` target and the
-agent, developer, and CI run the same checks: run `check` on every pull/merge request and default branch with
-no path filter, install from the committed lockfile first, upload `{{runFolder}}/check/` logs on failure, and
+Run `/{{prefix}}-plan .ownctx/setup/spec-driven/ci.md` as framing input so CI calls the project's `gate` target
+(or `gate-ship` plus any CI-only steps on pull/merge requests, and `gate` on the default branch) and the
+agent, developer, and CI run the same checks: run on every pull/merge request and default branch with
+no path filter, install from the committed lockfile first, upload `{{runFolder}}/gate/` logs on failure, and
 keep token permissions read-only.
 
 ## Before
 
-- Read the project rule's `## Check` section ({% render "partials/project-rule.liquid", ownctx: ownctx %}):
-  the `check` target and known failures. Without check targets, configure `check` in the repository's runner
-  first (see `.ownctx/setup/spec-driven/setup.md`).
+- Read the project rule's `## Gate` section ({% render "partials/project-rule.liquid", ownctx: ownctx %}):
+  the `gate` (and optional `gate-ship`) targets and known failures. Without gate targets, configure `gate` in
+  the repository's runner first (see `.ownctx/setup/spec-driven/setup.md`).
 - Look for an existing pipeline: `.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `azure-pipelines.yml`,
   `bitbucket-pipelines.yml`, `Jenkinsfile`, `.buildkite/`. Any one found sends you to
   [Existing pipeline: point it at the targets](#existing-pipeline-point-it-at-the-targets).
@@ -28,7 +29,7 @@ keep token permissions read-only.
    (`git ls-files`); on another host, apply the rules in its syntax from its current docs (spawn
    `{{prefix}}-researcher`).
 2. Show the developer the whole file and where it goes; write it on their yes.
-3. Report the file, the job to make required (`check`), and that the first run happens on the next push.
+3. Report the file, the job to make required (`gate`), and that the first run happens on the next push.
 
 ## Existing pipeline: point it at the targets
 
@@ -37,11 +38,11 @@ keep token permissions read-only.
 
 ## Templates
 
-### GitHub Actions (`.github/workflows/check.yml`)
+### GitHub Actions (`.github/workflows/gate.yml`)
 
 ```yaml
-# .github/workflows/check.yml — fill each <…> from § Before.
-name: check
+# .github/workflows/gate.yml — fill each <…> from § Before.
+name: gate
 on:
   pull_request:
   push:
@@ -50,7 +51,7 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<major>
@@ -59,16 +60,16 @@ jobs:
         with:
           <version input>: <version from the project's files>
           cache: <the package manager, keyed on its committed lockfile>
-      - run: <lockfile install command, e.g. npm ci>
-      - run: <runner> check
-      # The logs leave {{runFolder}}/check/ (or the temp folder) first, so the upload needs no hidden-file option.
+      - run: <lockfile install command>
+      - run: <runner> gate
+      # The logs leave {{runFolder}}/gate/ (or the temp folder) first, so the upload needs no hidden-file option.
       - if: failure()
-        run: cp -R {{runFolder}}/check check-logs 2> /dev/null || cp -R "${TMPDIR:-/tmp}/{{prefix}}-check" check-logs || true
+        run: cp -R {{runFolder}}/gate gate-logs 2> /dev/null || cp -R "${TMPDIR:-/tmp}/{{prefix}}-gate" gate-logs || true
       - if: failure()
         uses: actions/upload-artifact@<major>
         with:
-          name: check-logs
-          path: check-logs/
+          name: gate-logs
+          path: gate-logs/
           retention-days: 7
 ```
 
@@ -80,7 +81,7 @@ workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-check:
+gate:
   # For polyglot repos, use a multi-toolchain image (or install secondary toolchains) and list each lockfile/cache; omit cache/install if no lockfile is committed.
   image: <the toolchain's image>:<version from the project's files>
   cache:
@@ -88,24 +89,24 @@ check:
       files: [<the committed lockfile>]
     paths: [<the package manager's cache folder>]
   script:
-    - <lockfile install command, e.g. npm ci> # repeat per ecosystem if needed
-    - <runner> check
-  # The logs leave {{runFolder}}/check/ (or the temp folder) first: artifacts:paths takes project paths only.
+    - <lockfile install command> # repeat per ecosystem if needed
+    - <runner> gate
+  # The logs leave {{runFolder}}/gate/ (or the temp folder) first: artifacts:paths takes project paths only.
   after_script:
-    - cp -R {{runFolder}}/check check-logs 2> /dev/null || cp -R "${TMPDIR:-/tmp}/{{prefix}}-check" check-logs || true
+    - cp -R {{runFolder}}/gate gate-logs 2> /dev/null || cp -R "${TMPDIR:-/tmp}/{{prefix}}-gate" gate-logs || true
   artifacts:
     when: on_failure
-    paths: [check-logs/]
+    paths: [gate-logs/]
     expire_in: 7 days
 ```
 
 ## Verify and clean up
 
-- Verify the command the pipeline calls by running cached `check` locally (no cache reset needed; routine
-  CI-workflow-only edits afterward do not require a local `check` run because CI validates them on a fresh
+- Verify the command the pipeline calls by running cached `gate` locally (no cache reset needed; routine
+  CI-workflow-only edits afterward do not require a local `gate` run because CI validates them on a fresh
   runner), and report its summary line (else its `FAIL` lines, or, on exit 0, that none failed) and each
   `FAIL` line with its log's excerpt.
 - Document CI workflows and required checks briefly in {% render "partials/project-rule.liquid", ownctx: ownctx %}
-  under `## Check`.
+  under `## Gate`.
 - Delete `.ownctx/setup/spec-driven/ci.md` once CI setup (or an explicit decision to skip CI changes) is complete and
   verified.

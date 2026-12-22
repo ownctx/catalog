@@ -52,12 +52,12 @@ Agent: runs fresh plan & spec review on multi-task/sensitive plans (oc-plan-revi
        → commits docs(plan): plan <slug> → prints exact /oc-build command in plain prose
 
 You:   /oc-build changes/2026-06-15-login-rate-limit
-Agent: chains tasks automatically (oc-implementer + check-changed + auto-commit per task)
+Agent: chains tasks automatically (oc-implementer + gate-changed + auto-commit per task)
        → syncs living specs (when specs is on) and affected public docs
        → fresh review of base..HEAD (oc-reviewer) → applies fixes (re-syncing if behavior changed)
        → continues to /oc-ship
 
-Agent: runs branch gate if needed (check-ship, cached check, or check-changed) → writes digest.md
+Agent: runs branch gate if needed (gate-ship, cached gate, or gate-changed) → writes digest.md
        → honors chosen shipping preset (opening a draft PR/MR until archived)
        → prints one unified Build & Ship chat report
 You:   Looks good, archive it
@@ -128,26 +128,27 @@ enforcement layer: a check option, a hook, a directory-scoped rule (`globs:`), o
 catch-all rule. `/<p>-learn` also writes version-stamped library rules and spawns a fresh read-only `<p>-reviewer`
 (`stronger · medium`) to prune expired rules, broken globs, or duplicates when `context-budget` fails or on request.
 
-## Check gate contract
+## Gate contract
 
-`spec-driven` ships no check runtime; `.ownctx/setup/spec-driven/setup.md` wires targets in your repository's existing runner so
-developers, agents, and CI run identical commands:
+`spec-driven` ships no gate runtime; `.ownctx/setup/spec-driven/setup.md` wires targets in your repository's existing runner so
+developers, agents, and CI run identical commands while atomic checks (formatter, linter, type checker, per-suite tests)
+remain independent commands composed by the gate:
 
-- **`check-changed`**: runs or replays only steps affected by the change and stops on the first failure. The lead runs
+- **`gate-changed`**: runs or replays only steps affected by the change and stops on the first failure. The lead runs
   it once per task or review fix (implementers run targeted task tests only); workflow metadata edits under
   `<changes>/` do not void a green gate report.
-- **`check-ship`** (optional): cached pre-push target for repositories that still defer heavy CI-only suites out of
+- **`gate-ship`** (optional): cached pre-push target for repositories that still defer heavy CI-only suites out of
   local pre-push runs.
-- **`check`**: runs every step (including deferred suites), reusing the runner's cache by default and reporting all
+- **`gate`**: runs every step (including deferred suites), reusing the runner's cache by default and reporting all
   failures. Used in CI and locally on full-scope triggers (dependency/toolchain or runner/build config changes,
-  shallow clones, or deferred steps before pushing when no `check-ship` is defined); an explicit cache-reset flag
+  shallow clones, or deferred steps before pushing when no `gate-ship` is defined); an explicit cache-reset flag
   (such as `--fresh`) is reserved strictly for untracked external state, doubted replays, or flaky-test debugging.
 - **Quiet output and logs**: passing, replayed, and skipped steps print nothing; each failure prints
   `<step> FAIL (exit N) → <log>` followed by one summary line:
 
   ```text
-  lint FAIL (exit 1) → .tmp/check/lint.log
-  check: 2 passed (1 replayed), 1 failed, 3 skipped → .tmp/check/
+  lint FAIL (exit 1) → .tmp/gate/lint.log
+  gate: 2 passed (1 replayed), 1 failed, 3 skipped → .tmp/gate/
   ```
 
 - **Known baselines**: pre-existing failures recorded during setup are configured as baselines so the gate fails only on
@@ -167,7 +168,7 @@ skills, and subagents reference a module only while it is enabled:
 | `specs`     | Skill+setup | Living capability specs under `specsFolder` (default `specs/`), synced before review, verified on diff, and audited on demand  | `<specsFolder>/<capability>/spec.md` and `<specsFolder>/README.md`                                    |
 | `decisions` | Skill+setup | Append-only architecture decision records (MADR) for costly, invisible choices made against real alternatives                  | `<decisionsFolder>/NNNN-<slug>.md` (detected ADR folder, else `docs/decisions/`)                      |
 | `hooks`     | Setup-only  | Silent `PostToolUse` after-edit formatter and linter safe-fix hook in the repository's own language                            | Project hooks/settings file and after-edit script configured via `.ownctx/setup/spec-driven/hooks.md` |
-| `ci`        | Setup-only  | CI workflow running `check` (or `check-ship` + CI steps) on pull requests and the main branch                                  | `.github/workflows/` or `.gitlab-ci.yml` configured via `.ownctx/setup/spec-driven/ci.md`             |
+| `ci`        | Setup-only  | CI workflow running `gate` (or `gate-ship` + CI steps) on pull requests and the main branch                                    | `.github/workflows/` or `.gitlab-ci.yml` configured via `.ownctx/setup/spec-driven/ci.md`             |
 | `worktree`  | Skill+setup | Linked Git worktree lifecycle (create, bootstrap, inspect, and remove) for parallel changes across harnesses                   | `<worktreesFolder>/` (default `.worktrees/`), self-ignored by its own `.gitignore`                    |
 
 ### Choosing `specs` vs `decisions`

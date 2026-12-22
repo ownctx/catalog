@@ -30,7 +30,7 @@ Resolve facts from the repository before asking questions:
   library or area `globs:` rules that require docs lookups;{% if ownctx.modules contains "specs" %} authoring
   initial living specs in `{{specsFolder}}/`;{% endif %} or customizing rendered `{{prefix}}-*` skills or
   subagents — finish **Foundation** first:
-  - wire `check-changed` and `check` over existing checks (recording pre-existing failures as known failures);
+  - wire `gate-changed`, optional `gate-ship`, and `gate` over existing atomic checks (recording pre-existing failures as known failures);
   - write the concise project rule{% if ownctx.mode == "rulesync" %} and the `context` runner target{% endif %};
   - record lightweight, config-only module conventions that touch no production code (and delete each
     completed `.ownctx/setup/spec-driven/<module>.md`);
@@ -40,20 +40,24 @@ Resolve facts from the repository before asking questions:
     follow-up using `/{{prefix}}-plan`'s handoff rule (`## Change or abandon` → `Park separate work (handoff)`).
 - Never emit speculative or unasked handoffs: defer only follow-ups the developer explicitly confirmed.
 
-## Wire the gate (`check-changed` and `check`)
+## Wire the gate (`gate-changed`, optional `gate-ship`, and `gate`)
 
-Add or wire two targets in the repository's native task runner (or propose a runner if none exists):
+Add or wire the gate targets in the repository's native task runner (or propose a runner if none exists),
+keeping atomic checks (formatter, linter, type checker, per-suite tests) as independent commands composed by
+the gate:
 
-- `check-changed`: runs only the steps touched by the current change (or replays unchanged steps through the
+- `gate-changed`: runs only the steps touched by the current change (or replays unchanged steps through the
   runner's cache/selection), stopping on the first failure.
-- `check`: runs every check step (including any steps deferred out of `check-changed`), reusing the runner's
+- `gate-ship` (optional): cached pre-push target for repositories that defer heavy CI-only suites out of local
+  pre-push runs.
+- `gate`: runs every check step (including any steps deferred out of `gate-changed`), reusing the runner's
   cache by default and continuing past failures; where the runner caches steps, expose an opt-in cache-reset
   flag (such as `--fresh`) strictly for suspected cache staleness, untracked external state, or flaky-test
-  investigation rather than wiping the cache on every `check` run.
-- Output contract: write step logs to `{{runFolder}}/check/` (creating `{{runFolder}}/.gitignore` containing
-  `*` if missing; falling back to `<OS temp>/{{prefix}}-check/` when unwritable), print only
+  investigation rather than wiping the cache on every `gate` run.
+- Output contract: write step logs to `{{runFolder}}/gate/` (creating `{{runFolder}}/.gitignore` containing
+  `*` if missing; falling back to `<OS temp>/{{prefix}}-gate/` when unwritable), print only
   `<step> FAIL (exit N) → <log>` lines for failures, and finish with a summary line
-  `check: <p> passed (<r> replayed), <f> failed, <s> skipped → <log folder>`.
+  `gate: <p> passed (<r> replayed), <f> failed, <s> skipped → <log folder>`.
 - Record any pre-existing failing checks as known failures so every gate step starts green on new work.
 
 ## Write the project rule and context targets
@@ -95,7 +99,7 @@ Add or wire two targets in the repository's native task runner (or propose a run
     (keep standalone for a fresh session when keeping Foundation lean; delete once done or explicitly skipped).
 {%- endif %}
 {%- if ownctx.modules contains "ci" %}
-  - **CI** (`.ownctx/setup/spec-driven/ci.md`): add a pipeline calling `check` or align an existing pipeline with it
+  - **CI** (`.ownctx/setup/spec-driven/ci.md`): add a pipeline calling `gate` (or `gate-ship` plus CI-only steps) or align an existing pipeline with it
     (keep standalone for a fresh session when keeping Foundation lean; delete once done or explicitly skipped).
 {%- endif %}
 {%- if ownctx.modules contains "decisions" %}
@@ -134,7 +138,7 @@ Add or wire two targets in the repository's native task runner (or propose a run
 
 ## Verify and clean up
 
-- {%- if ownctx.mode == "rulesync" %} Run the `context` target to regenerate tool files, then run{% else %} Run{% endif %} `check-changed` (and `context-budget` when configured) and confirm every step passes cleanly.
+- {%- if ownctx.mode == "rulesync" %} Run the `context` target to regenerate tool files, then run{% else %} Run{% endif %} `gate-changed` (and `context-budget` when configured) and confirm every step passes cleanly.
 - Delete `.ownctx/setup/spec-driven/setup.md` (and any `.ownctx/setup/spec-driven/<module>.md` completed or skipped during Foundation) once
   Foundation setup is complete and verified, then ship the setup change and pick up any remaining
   `.ownctx/setup/spec-driven/<module>.md` prompts or confirmed follow-up handoffs one per fresh session via

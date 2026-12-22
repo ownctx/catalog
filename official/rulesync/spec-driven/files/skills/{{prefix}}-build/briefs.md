@@ -39,7 +39,7 @@ Review the whole change in {{changesFolder}}/<folder> before shipping (`git diff
 
 Diff: git diff <base sha>...HEAD (plus untracked files from `git ls-files --others --exclude-standard` if any).
 Read: spec.md, plan.md,{% if ownctx.modules contains "specs" %} touched living specs in `{{specsFolder}}/`,{% endif %} affected public docs if public behavior or interfaces changed, and the changed files with the project rule and scoped rules.
-Checks: `check-changed` is green (<summary line>).
+Checks: `gate-changed` is green (<summary line>).
 (Bug lane: Scenario: <bug report>; reproducing test: <name>.)
 
 Read-only: edit no file; rely on the green gate (no full gates, linters, or already-green tests).
