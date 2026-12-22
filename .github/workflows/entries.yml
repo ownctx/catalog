@@ -39,8 +39,11 @@ jobs:
       - name: Validate catalog entries with ownctx
         run: |
           mkdir -p "$RUNNER_TEMP/config/ownctx"
-          printf '{"officialCatalog":false,"communityCatalog":false,"catalogs":["file://%s#%s"]}\n' "$PWD" "$GITHUB_SHA" > "$RUNNER_TEMP/config/ownctx/config.json"
-          XDG_CONFIG_HOME="$RUNNER_TEMP/config" npx --yes ownctx templates --refresh --json > listing.json
+          printf '{}\n' > "$RUNNER_TEMP/config/ownctx/config.json"
+          XDG_CONFIG_HOME="$RUNNER_TEMP/config" \
+            OWNCTX_OFFICIAL_CATALOG="file://$PWD#$GITHUB_SHA" \
+            OWNCTX_COMMUNITY_CATALOG="file://$PWD#$GITHUB_SHA" \
+            npx --yes ownctx templates --refresh --json > listing.json
           node -e '
             const { report } = JSON.parse(require("fs").readFileSync("listing.json", "utf8"));
             for (const { id, reason } of report.skipped) console.error(`${id}: ${reason}`);
