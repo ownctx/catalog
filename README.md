@@ -5,8 +5,10 @@ Official and community template catalog for [ownctx](https://github.com/ownctx/c
 
 ## Official templates
 
-Official templates live directly in this repository under `official/` and are cataloged under the `ownctx`
-namespace:
+`templates/` is a pure JSON metadata index: every `templates/<namespace>/<format>/<id>.json` file is a
+small (~9-line) pointer describing a template and its source, matching the exact same index layout used by
+community and enterprise catalogs. Official template source files (`manifest.json`, `files/`, etc.) live
+separately under `official/<format>/<id>/` rather than inside `templates/`, so nothing is duplicated:
 
 | Template | Format | Scope | Source | Description |
 | --- | --- | --- | --- | --- |
@@ -71,8 +73,8 @@ git config --global --unset url."file:///path/to/ownctx-catalog".insteadOf
 
 ```text
 catalog.json                           # Catalog metadata and closed category list
-official/<format>/<id>/                # Official templates hosted directly in this repo
-templates/<namespace>/<format>/<id>.json # Catalog entries (ownctx + community)
+official/<format>/<id>/                # Official template source files (manifest.json, files/, etc.)
+templates/<namespace>/<format>/<id>.json # Pure JSON metadata index (~9-line source pointers; no template files)
 .github/CODEOWNERS                     # Protects official/, templates/ownctx/, catalog.json, .github/
 .github/workflows/entries.yml          # Validates official templates, catalog entries, and PR namespaces
 ```
