@@ -1,8 +1,8 @@
 # Contributing to the ownctx Catalog
 
-Community template entries live under `templates/<namespace>/<format>/<id>.json`. Official templates under
-`official/` and entries under `templates/ownctx/` are maintained by the `ownctx` maintainers (see
-`.github/CODEOWNERS`).
+Community template entries live under `templates/<namespace>/<format>/<id>.json`. Official template source
+files live in [ownctx/templates](https://github.com/ownctx/templates), and entries under `templates/ownctx/`
+are maintained by the `ownctx` maintainers (see `.github/CODEOWNERS`).
 
 ## Submit a template entry
 
@@ -49,11 +49,10 @@ Community template entries live under `templates/<namespace>/<format>/<id>.json`
    ```
 
 5. **Open a pull request touching one namespace only.** Use a Conventional Commits pull request title
-   (checked by the `title` workflow). Do not mix edits to `templates/` with changes to `official/`,
-   `catalog.json`, or repository configuration. The `CI` workflow consolidates official template and catalog
-   entry validation (`ownctx validate --strict` and `ownctx templates --refresh --json`), the PR-only
-   single-namespace check, and workflow security verification (`actions.lock` and `zizmor`) behind the `ci`
-   rollup check.
+   (checked by the `title` workflow). Do not mix edits to `templates/` with changes to `catalog.json` or
+   repository configuration. The `CI` workflow consolidates catalog entry validation
+   (`ownctx templates --refresh --json`), the PR-only single-namespace check, and workflow security
+   verification (`actions.lock` and `zizmor`) behind the `ci` rollup check.
 
 To update, move, or remove an existing entry, open a pull request on the same namespace.
 

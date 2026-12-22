@@ -7,13 +7,14 @@ Official and community template catalog for [ownctx](https://github.com/ownctx/c
 
 `templates/` is a pure JSON metadata index: every `templates/<namespace>/<format>/<id>.json` file is a
 small (~9-line) pointer describing a template and its source, matching the exact same index layout used by
-community and enterprise catalogs. Official template source files (`manifest.json`, `files/`, etc.) live
-separately under `official/<format>/<id>/` rather than inside `templates/`, so nothing is duplicated:
+community and enterprise catalogs. Official template source files (`manifest.json`, `files/`, etc.) live in
+[ownctx/templates](https://github.com/ownctx/templates) under `<format>/<id>/` rather than inside this
+catalog repository, so nothing is duplicated:
 
 | Template | Format | Scope | Source | Description |
 | --- | --- | --- | --- | --- |
-| [`ownctx/spec-driven`](official/rulesync/spec-driven/) | `rulesync` | `project` | `gh:ownctx/catalog/official/rulesync/spec-driven` | Spec-driven multi-agent workflow with rules, skills, five subagents, and optional modules (`specs`, `decisions`, `hooks`, `ci`, `worktree`). |
-| [`ownctx/template-author`](official/rulesync/template-author/) | `rulesync` | `both` | `gh:ownctx/catalog/official/rulesync/template-author` | Skill that extracts an existing repository's agent context into a validated, reusable `ownctx` template. |
+| [`ownctx/spec-driven`](https://github.com/ownctx/templates/tree/main/rulesync/spec-driven) | `rulesync` | `project` | `gh:ownctx/templates/rulesync/spec-driven` | Spec-driven multi-agent workflow with rules, skills, five subagents, and optional modules (`specs`, `decisions`, `hooks`, `ci`, `worktree`). |
+| [`ownctx/template-author`](https://github.com/ownctx/templates/tree/main/rulesync/template-author) | `rulesync` | `both` | `gh:ownctx/templates/rulesync/template-author` | Skill that extracts an existing repository's agent context into a validated, reusable `ownctx` template. |
 
 Install an official template directly:
 
@@ -44,17 +45,19 @@ any scripts, hooks, or tool configs before writing.
 
 ## Local and pre-launch testing
 
-All canonical URLs and entry sources in this repository point to `https://github.com/ownctx/catalog`
-(`gh:ownctx/catalog`). While testing against a local clone or a temporary remote mirror (such as a fork
-or staging repository), rewrite the canonical URL with Git's `insteadOf` config without modifying
-tracked files:
+All canonical catalog URLs point to `https://github.com/ownctx/catalog` (`gh:ownctx/catalog`), and official
+entries point to `https://github.com/ownctx/templates` (`gh:ownctx/templates`). While testing against local
+clones or temporary remote mirrors (such as forks or staging repositories), rewrite the canonical URLs with
+Git's `insteadOf` config without modifying tracked files:
 
 ```sh
-# Point gh:ownctx/catalog at a local clone
+# Point gh:ownctx/catalog (and optionally gh:ownctx/templates) at local clones
 git config --global url."file:///path/to/catalog".insteadOf "https://github.com/ownctx/catalog.git"
+git config --global url."file:///path/to/templates".insteadOf "https://github.com/ownctx/templates.git"
 
-# Or point at a temporary GitHub remote mirror
+# Or point at temporary GitHub remote mirrors
 git config --global url."https://github.com/<owner>/catalog.git".insteadOf "https://github.com/ownctx/catalog.git"
+git config --global url."https://github.com/<owner>/templates.git".insteadOf "https://github.com/ownctx/templates.git"
 ```
 
 Then refresh the catalog cache:
@@ -63,30 +66,28 @@ Then refresh the catalog cache:
 npx ownctx templates --refresh
 ```
 
-Remove the rewrite once finished:
+Remove the rewrites once finished:
 
 ```sh
 git config --global --unset url."file:///path/to/catalog".insteadOf
+git config --global --unset url."file:///path/to/templates".insteadOf
 ```
 
 ## Repository layout
 
 ```text
 catalog.json                           # Catalog metadata and closed category list
-official/<format>/<id>/                # Official template source files (manifest.json, files/, etc.)
 templates/<namespace>/<format>/<id>.json # Pure JSON metadata index (~9-line source pointers; no template files)
-.github/CODEOWNERS                     # Protects official/, templates/ownctx/, catalog.json, .github/
+.github/CODEOWNERS                     # Protects templates/ownctx/, catalog.json, .github/
 .github/dependabot.yml                 # Weekly grouped GitHub Actions updates with a 7-day cooldown
-.github/workflows/ci.yml               # Validates official templates, catalog entries, PR namespaces, and workflows
+.github/workflows/ci.yml               # Validates catalog entries, PR namespaces, and workflows
 .github/workflows/title.yml            # Enforces Conventional Commits pull request titles
 .github/workflows/actions.lock         # Locks direct and transitive workflow action commits
-MAINTAINERS.md                         # Project maintainers and contact details
 ```
 
 ## Submit a community template
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the submission workflow and template authoring principles.
-Active maintainers are listed in [MAINTAINERS.md](MAINTAINERS.md).
 
 ## License
 

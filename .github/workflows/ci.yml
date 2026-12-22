@@ -1,4 +1,4 @@
-# Validates official templates, catalog entries, PR namespaces, and workflow hardening.
+# Validates catalog entries, PR namespaces, and workflow hardening.
 # The `ci` rollup job and `title.yml`'s `title` are the required checks.
 name: CI
 on:
@@ -26,14 +26,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Validate official templates with ownctx
-        run: |
-          for manifest in official/*/*/manifest.json; do
-            [ -f "$manifest" ] || continue
-            dir=$(dirname "$manifest")
-            echo "Validating $dir"
-            npx --yes ownctx validate "$dir" --strict
-          done
       - name: Validate catalog entries with ownctx
         run: |
           mkdir -p "$RUNNER_TEMP/config/ownctx"
