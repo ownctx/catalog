@@ -48,10 +48,12 @@ Community template entries live under `templates/<namespace>/<format>/<id>.json`
    npx ownctx templates --refresh
    ```
 
-5. **Open a pull request touching one namespace only.** Do not mix edits to `templates/` with changes to
-   `official/`, `catalog.json`, or repository configuration. CI validates every official template, checks all
-   catalog entries against the schemas via `ownctx templates --refresh --json`, and verifies the single
-   namespace rule.
+5. **Open a pull request touching one namespace only.** Use a Conventional Commits pull request title
+   (checked by the `title` workflow). Do not mix edits to `templates/` with changes to `official/`,
+   `catalog.json`, or repository configuration. The `CI` workflow consolidates official template and catalog
+   entry validation (`ownctx validate --strict` and `ownctx templates --refresh --json`), the PR-only
+   single-namespace check, and workflow security verification (`actions.lock` and `zizmor`) behind the `ci`
+   rollup check.
 
 To update, move, or remove an existing entry, open a pull request on the same namespace.
 

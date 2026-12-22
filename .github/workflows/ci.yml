@@ -1,23 +1,31 @@
-name: entries
-
+# Validates official templates, catalog entries, PR namespaces, and workflow hardening.
+# The `ci` rollup job and `title.yml`'s `title` are the required checks.
+name: CI
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  official:
+  validate:
+    name: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      # No package.json in this repo: disable setup-node v7's default cache probe.
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
+          package-manager-cache: false
       - name: Validate official templates with ownctx
         run: |
           for manifest in official/*/*/manifest.json; do
@@ -26,16 +34,6 @@ jobs:
             echo "Validating $dir"
             npx --yes ownctx validate "$dir" --strict
           done
-
-  files:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
       - name: Validate catalog entries with ownctx
         run: |
           mkdir -p "$RUNNER_TEMP/config/ownctx"
@@ -50,12 +48,15 @@ jobs:
             for (const { location, reason } of report.unreachable) console.error(`${location}: ${reason}`);
             process.exitCode = report.skipped.length + report.unreachable.length > 0 ? 1 : 0;
           '
-
   namespace:
+    name: namespace
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -80,3 +81,36 @@ jobs:
           elif [ "$namespaces" != "$login" ]; then
             echo "::warning::namespace $namespaces is not $AUTHOR's login: a maintainer confirms the organization"
           fi
+  # Workflows' hardening: exact tags recorded in `.github/workflows/actions.lock` (transitive
+  # actions included); run `gh actions-lock` after a `uses:` change.
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+      - uses: zizmorcore/zizmor-action@v0.9.2
+        with:
+          version: 1.33.1
+          persona: regular
+          advanced-security: false
+          annotations: true
+  # Required check rollup: a skipped job (e.g. `namespace` on push) counts as passed, while a job
+  # failing or cancelled fails this rollup.
+  ci:
+    name: ci
+    if: always()
+    needs: [validate, namespace, zizmor]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+        run: |
+          echo "a job ci needs failed or was canceled"
+          exit 1

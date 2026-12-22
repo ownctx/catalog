@@ -76,7 +76,10 @@ catalog.json                           # Catalog metadata and closed category li
 official/<format>/<id>/                # Official template source files (manifest.json, files/, etc.)
 templates/<namespace>/<format>/<id>.json # Pure JSON metadata index (~9-line source pointers; no template files)
 .github/CODEOWNERS                     # Protects official/, templates/ownctx/, catalog.json, .github/
-.github/workflows/entries.yml          # Validates official templates, catalog entries, and PR namespaces
+.github/dependabot.yml                 # Weekly grouped GitHub Actions updates with a 7-day cooldown
+.github/workflows/ci.yml               # Validates official templates, catalog entries, PR namespaces, and workflows
+.github/workflows/title.yml            # Enforces Conventional Commits pull request titles
+.github/workflows/actions.lock         # Locks direct and transitive workflow action commits
 MAINTAINERS.md                         # Project maintainers and contact details
 ```
 
