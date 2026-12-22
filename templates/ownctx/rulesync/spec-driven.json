@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/ownctx/cli/main/schemas/catalog-entry.json",
-  "source": "gh:ownctx/catalog/official/rulesync/spec-driven",
+  "source": "gh:ownctx/templates/rulesync/spec-driven",
   "description": "Spec-driven multi-agent workflow with rules, skills, five subagents, and optional modules for specs, decisions, hooks, CI, and worktrees.",
   "scope": "project",
   "categories": ["workflow", "rules", "skills"],
