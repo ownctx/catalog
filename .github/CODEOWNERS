@@ -1,0 +1,5 @@
+# Official templates, reserved namespace, catalog metadata, and CI require maintainer approval.
+/official/ @alexandrehaas
+/templates/ownctx/ @alexandrehaas
+/catalog.json @alexandrehaas
+/.github/ @alexandrehaas

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ownctx/cli/main/schemas/catalog-entry.json",
+  "source": "gh:ownctx/catalog/official/rulesync/template-author",
+  "description": "Skill that extracts an existing repository's agent context into a validated, reusable ownctx template.",
+  "scope": "both",
+  "categories": ["authoring", "skills"],
+  "tags": ["authoring", "template", "extraction", "rulesync"],
+  "license": "MIT"
+}

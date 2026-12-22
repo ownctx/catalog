@@ -1,0 +1,79 @@
+name: entries
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  official:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Validate official templates with ownctx
+        run: |
+          for manifest in official/*/*/manifest.json; do
+            [ -f "$manifest" ] || continue
+            dir=$(dirname "$manifest")
+            echo "Validating $dir"
+            npx --yes ownctx validate "$dir" --strict
+          done
+
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Validate catalog entries with ownctx
+        run: |
+          mkdir -p "$RUNNER_TEMP/config/ownctx"
+          printf '{"catalogs":["file://%s#%s"]}\n' "$PWD" "$GITHUB_SHA" > "$RUNNER_TEMP/config/ownctx/config.json"
+          XDG_CONFIG_HOME="$RUNNER_TEMP/config" npx --yes ownctx templates --refresh --json > listing.json
+          node -e '
+            const { report } = JSON.parse(require("fs").readFileSync("listing.json", "utf8"));
+            for (const { id, reason } of report.skipped) console.error(`${id}: ${reason}`);
+            for (const { location, reason } of report.unreachable) console.error(`${location}: ${reason}`);
+            process.exitCode = report.skipped.length + report.unreachable.length > 0 ? 1 : 0;
+          '
+
+  namespace:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Enforce single author namespace
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          entries=$(printf '%s\n' "$changed" | grep '^templates/' || true)
+          [ -z "$entries" ] && exit 0
+          if printf '%s\n' "$changed" | grep -qv '^templates/'; then
+            echo "change entries apart from the rest of the repository"; exit 1
+          fi
+          namespaces=$(printf '%s\n' "$entries" | cut -d/ -f2 | sort -u)
+          if [ "$(printf '%s\n' "$namespaces" | wc -l)" -ne 1 ]; then
+            echo "touch one namespace: $namespaces"; exit 1
+          fi
+          login=$(printf '%s' "$AUTHOR" | tr '[:upper:]' '[:lower:]')
+          if [ "$namespaces" = "ownctx" ]; then
+            echo "::notice::namespace ownctx is reserved for official templates and requires maintainer approval via CODEOWNERS"
+          elif [ "$namespaces" != "$login" ]; then
+            echo "::warning::namespace $namespaces is not $AUTHOR's login: a maintainer confirms the organization"
+          fi

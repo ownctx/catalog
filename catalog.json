@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ownctx/cli/main/schemas/catalog.json",
+  "name": "ownctx",
+  "description": "Official and community templates for ownctx.",
+  "categories": [
+    "workflow",
+    "authoring",
+    "rules",
+    "skills",
+    "testing",
+    "frontend",
+    "backend",
+    "devops",
+    "security"
+  ]
+}
